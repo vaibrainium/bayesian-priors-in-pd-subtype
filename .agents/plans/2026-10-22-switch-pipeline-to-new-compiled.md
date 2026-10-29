@@ -51,3 +51,7 @@ old compiled/sessions/<stem>.parquet layout, and write processed/ tables with th
 
 ## Log
 - 2026-10-22: created from the survey; awaiting approval.
+- 2026-10-29: user decisions: HC11/HC14/HC15 get empty metadata rows (added to raw metadata); rejections now come from
+  config/subject.yaml (PERFORMANCE_MOCA_EXPDES_REJECT incl. P2, DUAL_PRIOR_SUBJECTS = HC13) and 0.10/0.20 should use it
+  instead of main.yaml moca_rejection; MISC_BLOCK_EXCLUSION is applied at compile. 0.00/0.01 and the scratch run still
+  to be decided.

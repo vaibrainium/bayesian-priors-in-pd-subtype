@@ -21,8 +21,8 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   compiled/<site>/ (see compiled/README.md).
 - BEHAVIOR.min_rt = 0.1 is in seconds but reaction times are in ms throughout, so the pipeline's RT floor is 0.1 ms
   (no valid trial is under 100 ms today, so no effect yet). subject_profiles.py converts to 100 ms.
-- No metadata for Harvard HC10, HC11, HC14-HC16, Stanford P2, P8, P10, P14-P16 (UPDRS only as scanned PDFs), or any
-  Case Western patient; COH off_med_first rows conflict.
+- No metadata values for Harvard HC11, HC14, HC15 (empty rows) or any Case Western patient; no rows for HC10, HC16,
+  P2, P8, P10, P14-P16 (all rejected); COH off_med_first rows conflict.
 - Stanford P14 OFF: 458/640 trials timed out, almost all at coherence < 100% (psychometric rests on 9-19 trials per
   low coherence).
 - Design problems (two-prior sessions, prior changes between blocks) are flagged per block in compiled data; see
@@ -38,6 +38,9 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   (plans/2026-10-21-ucla-keypress-controls.md).
 - 2026-10-20: shareable reports/figures go to /mnt/pd-data/artifacts/ (user request).
 - 2026-10-29: config/subject.yaml (user) drives subject rejections and MISC_BLOCK_EXCLUSION; excluded blocks are left
-  out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). Possibly missed from
-  PERFORMANCE_MOCA_EXPDES_REJECT: P2 (chance accuracy, on main.yaml moca_rejection).
+  out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). P2 added to
+  PERFORMANCE_MOCA_EXPDES_REJECT by the user; HC13 is rejected for DUAL_PRIOR_SUBJECTS; MoCA <= 26 subjects not on the
+  list (P24, P7, LBR, P1, P11, P19) are kept by decision.
+- 2026-10-29: empty metadata rows added to raw/session_metadata_detailed_all_data.csv for HC11, HC14, HC15 (user
+  request; docs/data-screening.md).
 - 2026-10-21: colour/direction coding checked and kept (reports/2026-10-21-colour-direction-check.md).

@@ -201,6 +201,10 @@ accuracy screen.
   data drop these blocks. From 2026-10-20 notebook 0.05 compiles each eq file as its session's practice block (it
   ends 0.9–3.9 min before the session on the clock), and the six `explicit/` OFF sessions as separate sessions
   (`<patient>_off_explicit`).
+- **Metadata rows added (2026-10-29).** `raw/session_metadata_detailed_all_data.csv` gained empty control rows (subject
+  ID and `is_pd` = 0 only) for HC11, HC14 and HC15, which have task data but had no metadata row; inserted after HC13,
+  same format and line endings (user request). The previous file is unchanged in `raw_backup_20261019/`. HC10 and HC16
+  (also without rows) are rejected by `config/subject.yaml` and were not added.
 - **UCLA raw changes (2026-10-20).** `ucla_data/tremor-dominant/Trem_DCAM_OFFmeds_rr.mat` was restored from
   `raw_backup_20261019/DCAM_OFFmeds_rr.mat`: it had dropped out in the 2026-10-19 reorganisation, and the earlier
   pipeline used it. `ucla_data/explicit/Brady_SGA_OFFmeds_practice.mat`, a byte-identical copy of Case Western's
