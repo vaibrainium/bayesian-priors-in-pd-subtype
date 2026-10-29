@@ -204,6 +204,38 @@ def add_design(blocks, decoded):
     return blocks
 
 
+def exclude_config_blocks(blocks, exclusions=None):
+    """Leave out the trial blocks listed in config/subject.yaml MISC_BLOCK_EXCLUSION (after `add_design`).
+
+    `exclusions` maps a session_id or a subject_id to a 0-based trial-block index, counted over the session's used
+    trial blocks in time order. A subject key means the subject's session whose used trial blocks imply more than one
+    prior (it is an error if there is not exactly one). Excluded blocks get `use` = False and an `excluded_reason`.
+    """
+    if exclusions is None:
+        from config import subject_config
+
+        exclusions = dict(subject_config.get("MISC_BLOCK_EXCLUSION") or {})
+    trial = blocks[blocks.use & (blocks.phase == "trial")].sort_values("filename_time" if "filename_time" in blocks else "clock_start_s")
+    for key, index in exclusions.items():
+        if key in set(trial.session_id):
+            session_id = key
+        else:
+            mixed = [s for s, b in trial[trial.subject_id == key].groupby("session_id") if b.block_prior.nunique() > 1]
+            if not mixed:
+                continue  # subject not at this site, or its sessions already have one prior
+            if len(mixed) > 1:
+                raise ValueError(f"MISC_BLOCK_EXCLUSION {key}: several sessions with mixed priors ({mixed}); use a session_id key")
+            session_id = mixed[0]
+        session = trial[trial.session_id == session_id]
+        if not 0 <= index < len(session):
+            raise ValueError(f"MISC_BLOCK_EXCLUSION {key}: block {index} out of range ({len(session)} trial blocks)")
+        row = session.index[index]
+        blocks.loc[row, "use"] = False
+        blocks.loc[row, "excluded_reason"] = f"excluded by config MISC_BLOCK_EXCLUSION ({key}: {index}, prior {session.block_prior.iloc[index]})"
+        print(f"{session_id}: left out trial block {index} ({blocks.loc[row, 'file']}, prior {session.block_prior.iloc[index]})")
+    return blocks
+
+
 # --------------------------------------------------------------------------------------------- #
 # Sessions
 # --------------------------------------------------------------------------------------------- #

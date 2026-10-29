@@ -1,5 +1,5 @@
 # Status
-Last updated: 2026-10-21 by Claude Code (Opus 5.5)
+Last updated: 2026-10-29 by Claude Code (Opus 5.5)
 
 ## Current focus
 Rebuilding the data pipeline from raw: every site compiled from raw files with checks (notebooks 0.02 Harvard,
@@ -37,4 +37,7 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   in compiled/ucla/ (session_id = subject); the 4 eye-movement controls stay in compiled/ucla/perugini/, unused
   (plans/2026-10-21-ucla-keypress-controls.md).
 - 2026-10-20: shareable reports/figures go to /mnt/pd-data/artifacts/ (user request).
+- 2026-10-29: config/subject.yaml (user) drives subject rejections and MISC_BLOCK_EXCLUSION; excluded blocks are left
+  out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). Possibly missed from
+  PERFORMANCE_MOCA_EXPDES_REJECT: P2 (chance accuracy, on main.yaml moca_rejection).
 - 2026-10-21: colour/direction coding checked and kept (reports/2026-10-21-colour-direction-check.md).

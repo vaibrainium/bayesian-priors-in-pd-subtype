@@ -24,3 +24,4 @@ def load_json(filename):
 # Example of accessing a specific configuration file
 dir_config = load_config("dir-config.yaml")
 main_config = load_config("main.yaml")
+subject_config = load_config("subject.yaml")  # subject-level rejections and block exclusions
