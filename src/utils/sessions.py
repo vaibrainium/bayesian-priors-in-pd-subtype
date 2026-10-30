@@ -45,25 +45,25 @@ def determine_choice(row):
 
 
 def get_prior_condition(df):
-    valid_df = df[df["is_valid"]].copy()  # Ensure valid_df is a copy to avoid SettingWithCopyWarning
+    """The session's prior from its valid trials: [condition, direction, colour].
 
-    # Calculate trial counts and percentages for each condition within valid trials
-    condition_counts = valid_df.groupby(["target", "color"]).size().reset_index(name="counts")
-    total_counts = condition_counts.groupby("color")["counts"].transform("sum")
-    condition_counts["percentage"] = (condition_counts["counts"] / total_counts) * 100
-
-    # Filter conditions meeting the 60% criterion
-    conditions_met = condition_counts[(condition_counts["percentage"] > 60)].copy()  # Make a copy to safely modify
-
-    # Prepare the output based on conditions met
-    if not conditions_met.empty:
-        # Use .loc to modify 'condition' column safely
-        conditions_met.loc[:, "condition"] = conditions_met.apply(
-            lambda x: "gr" if x["target"] == "right" and x["color"] == "green" else ("gl" if x["target"] == "left" and x["color"] == "green" else ("rr" if x["target"] == "right" and x["color"] == "red" else "rl")), axis=1
-        )
-        return conditions_met[["condition", "target", "color"]].values.tolist()[0]
-    else:
+    A colour carries a prior when more than 60% of its valid targets go to one side; the condition names it (`gr` =
+    green targets mostly right, `rl` = red mostly left, ...). With one biased colour the result is e.g.
+    ["gr", "right", "green"]. When both colours are biased (a session run with two priors) every biased colour is
+    named, green first, as "gr+rl", and direction and colour are None, since no single prior describes the session.
+    With no biased colour the result is ["eq", -1, -1]. (Before 2026-10-30 the two-prior case returned only the first
+    biased cell in target-then-colour order, which labelled every such session "rl".)
+    """
+    valid_df = df[df["is_valid"]]
+    share = valid_df.groupby("color")["target"].value_counts(normalize=True) * 100
+    biased = share[share > 60]
+    if biased.empty:
         return ["eq", -1, -1]
+    conditions = sorted(((color, target) for color, target in biased.index), key=lambda ct: ct[0] != "green")
+    if len(conditions) == 1:
+        color, target = conditions[0]
+        return [f"{color[0]}{target[0]}", target, color]
+    return ["+".join(f"{color[0]}{target[0]}" for color, target in conditions), None, None]
 
 
 def decode_events(event, time):

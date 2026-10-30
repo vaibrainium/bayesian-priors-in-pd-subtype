@@ -60,3 +60,9 @@ old compiled/sessions/<stem>.parquet layout, and write processed/ tables with th
   site identical for shared sessions. Default load: 48 -> 53 subjects (+HC7, P22, HC11, HC14, HC15). The 7 two-prior
   sessions keep the old get_prior_condition label (rl) for 0.20 (P9_ON was gr in the old compile). PAUSED for user
   review before step 7.
+- 2026-10-30: user asked to fix the prior rule. get_prior_condition now names every biased colour ("gr+rl", direction
+  and colour None) instead of the first cell in target-then-colour order (which gave "rl"); it matches the compile's
+  label for all 136 sessions. 0.10 keeps the 7 two-prior sessions as recorded; 0.20 leaves them out (no single prior to
+  recode), so HC13, P9, P28, P29, P30, P32, P33 are no longer in processed/ (before: present with label rl, screened at
+  load). Re-run scratch: shared sessions as before, default load unchanged (53 subjects, 54943 valid trials). Still
+  PAUSED before step 7.
