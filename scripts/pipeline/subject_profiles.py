@@ -17,8 +17,7 @@ For every subject in the study (the four sites; not the Perugini controls):
    notebook 0.30 (`src.utils.classification`), for Stanford and Harvard patients only (the sites with full UPDRS
    exams); never from folder names.
 
-Trials are the valid ones with a reaction time of at least `BEHAVIOR.min_rt` seconds (compiled reaction times are in
-ms). Psychometric functions plot P(choose right) against signed coherence (positive = target right) and are fitted
+Trials are the valid ones with a reaction time of at least `BEHAVIOR.min_rt` (ms). Psychometric functions plot P(choose right) against signed coherence (positive = target right) and are fitted
 with the 4-parameter logistic of `src.utils.pmf_utils`.
 
 Writes to artifacts/subject_profiles/ (/mnt/pd-data/artifacts): profiles.csv (one row per subject), psychometrics.csv (one row per subject x
@@ -46,7 +45,7 @@ OUT = "subject_profiles"  # under the artifacts root
 ROOT = "artifacts"
 SITE_NAMES = {"harvard": "Harvard", "stanford": "Stanford", "case_western": "Case Western", "ucla": "UCLA"}
 SUBTYPED_SITES = ("harvard", "stanford")  # full MDS-UPDRS part III
-MIN_RT_MS = main_config.BEHAVIOR.min_rt * 1000
+MIN_RT_MS = main_config.BEHAVIOR.min_rt  # ms
 UPDRS = main_config.MDS_UPDRS
 MOCA_LIST = set(subject_config.MOCA_REJECTION)  # the manual "MoCA <= 26" exclusion list; no scores for them in the metadata
 MOCA_LIST_CUTOFF = 26

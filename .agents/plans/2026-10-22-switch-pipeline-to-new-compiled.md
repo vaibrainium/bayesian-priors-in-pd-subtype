@@ -1,5 +1,5 @@
 # Plan: Switch the downstream pipeline (0.10 -> 0.20 -> analyses) to the new compiled data
-Status: active (awaiting user approval; nothing changed yet)
+Status: active (approved 2026-10-30; pause for user review after the scratch comparison, step 6)
 Created: 2026-10-22 by Claude Code (Opus 5.5)
 Related reports: reports/2026-10-21-colour-direction-check.md
 
@@ -33,18 +33,16 @@ old compiled/sessions/<stem>.parquet layout, and write processed/ tables with th
 - Practice and explicit sessions are excluded from the main analysis; design screening stays at load time.
 
 ## Steps
-- [ ] 1. catalog: point compiled-stage readers at the new data (compiled_trials / compiled_metadata stay, written by
-       the new 0.10); remove or redirect the "compiled_session" dataset.
-- [ ] 2. 0.10: build the aggregate from catalog.load_block_sessions(): phase == "trial", drop *_explicit; site from
-       the `site` column (UCLA / Case_Western / Stanford / Harvard strings as before); keep SESSION_COLUMNS (+ block
-       columns?); replace the hard assert with a printed reconciliation (HC10-16 without metadata; eye-movement
-       controls without data) and decide how to handle them (user decision).
-- [ ] 3. 0.20: drop the prior == "eq" filters (no eq sessions any more); keep everything else.
-- [ ] 4. Mark 0.00 and 0.01 as superseded (header cell) or remove them (user decision).
-- [ ] 5. Audit scripts: retire a01, update a08 (practice phase), check a20/a21.
-- [ ] 6. Verify: run 0.10 and 0.20 into a scratch PD_PROCESSED_DIR first; compare processed trials/metadata with the
-       current processed/ (expected differences: P1 OFF practice removed, new HCs if added); then run for real.
-- [ ] 7. Re-run 0.30 and 0.40 and spot-check downstream notebooks load.
+- [x] 1. Archive 0.00 and 0.01 to notebooks/archive/ with a superseded note.
+- [x] 2. catalog: load-time subject-list screen (PERFORMANCE_EXPDES_REJECT, MOCA_REJECTION, DUAL_PRIOR_SUBJECTS) in
+       load_trials / load_metadata (subject_lists=None switches it off), with a warning when the automatic screens
+       and the lists disagree; pipeline stages (0.20, 0.30, 0.40) and audits load with subject_lists=None.
+- [x] 3. 0.10: build compiled_trials from load_block_sessions() (trial phase, no *_explicit), site from the data,
+       printed reconciliation instead of the assert, no subject removal. 0.20: drop the eq filters and the MoCA removal.
+- [x] 4. Small fixes: min_rt in ms (100); dissemination table 1 footnote.
+- [x] 5. Scratch run: 0.10 and 0.20 on a scratch copy of compiled/ and a scratch processed/.
+- [x] 6. Compare scratch processed/ with the current one; PAUSE for user review.
+- [ ] 7. After approval: run 0.10, 0.20, 0.30, 0.40 for real; list stale model fits; commit.
 
 ## Out of scope
 - Re-running model fits (DDM, GLM-HMM, MCMC); list which results become stale instead.
@@ -55,3 +53,10 @@ old compiled/sessions/<stem>.parquet layout, and write processed/ tables with th
   config/subject.yaml (PERFORMANCE_EXPDES_REJECT, MOCA_REJECTION incl. P2, DUAL_PRIOR_SUBJECTS = HC13; renamed
   2026-10-30) and 0.10/0.20 should apply all three (they apply only MOCA_REJECTION today); MISC_BLOCK_EXCLUSION is applied at compile. 0.00/0.01 and the scratch run still
   to be decided.
+- 2026-10-30: steps 1-6 done (commits e50d3e1, 1e6c444 and this one). Scratch run (scratchpad sw/: copy of compiled/,
+  empty processed/) vs current processed/: 117 of 120 shared sessions identical trial for trial (all and valid); HC7
+  650->485, P22_ON 640->480, P1_OFF 690->648 (practice) as intended; 15 new sessions (HC10, HC11, HC14-HC16; P2, P8,
+  P10, P14, P16 OFF/ON, formerly deleted in 0.20, now screened at load); metadata gains HC11, HC14, HC15; prior and
+  site identical for shared sessions. Default load: 48 -> 53 subjects (+HC7, P22, HC11, HC14, HC15). The 7 two-prior
+  sessions keep the old get_prior_condition label (rl) for 0.20 (P9_ON was gr in the old compile). PAUSED for user
+  review before step 7.
