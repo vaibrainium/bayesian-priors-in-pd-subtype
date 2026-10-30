@@ -13,8 +13,10 @@ Compiled and processed data keep every session, whatever its accuracy. `load_tri
 `load_metadata` read either stage (`stage="compiled"` or `"processed"`) and keep only subjects whose
 sessions all reach `min_easy_accuracy` on valid 100%-coherence trials (the config value unless
 given), and whose sessions all ran the intended design: one 75:25 colour and one 50:50 colour
-(`prior_design_tolerance`, see `src.utils.sessions.prior_design_error`). Changing either threshold or the
-stage needs no re-run of the pipeline.
+(`prior_design_tolerance`, see `src.utils.sessions.prior_design_error`). They also drop the subjects on the
+lists in `config/subject.yaml` (`SUBJECT_LISTS`: performance / design, MoCA, dual prior), and warn once per stage
+when a subject fails an automatic screen without being on any list. Changing a threshold, a list or the stage needs
+no re-run of the pipeline; pipeline stages load with all three switched off (`None`).
 """
 
 import json
@@ -25,7 +27,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from config import main_config
+from config import main_config, subject_config
 from src.data_io.paths import ROOTS, writable
 from src.utils.sessions import easy_accuracy_pct, prior_design_error, valid_trials
 
@@ -34,6 +36,8 @@ DEFAULT_PRIOR_DESIGN_TOLERANCE = main_config.BEHAVIOR.prior_design_tolerance
 PRIOR_BASE_RATES = tuple(main_config.BEHAVIOR.prior_base_rates)
 MIN_RT = main_config.BEHAVIOR.min_rt
 STAGES = ("compiled", "processed")
+SUBJECT_LISTS = ("PERFORMANCE_EXPDES_REJECT", "MOCA_REJECTION", "DUAL_PRIOR_SUBJECTS")  # config/subject.yaml
+_WARNED = set()  # stages whose screen/list mismatch has been reported in this process
 
 
 @dataclass(frozen=True)
@@ -270,6 +274,25 @@ def passing_subjects(sessions, min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, prio
     return set(sessions["subject_id"]) - set(sessions.loc[failed, "subject_id"])
 
 
+def listed_subjects(lists=SUBJECT_LISTS):
+    """The subjects on the named `config/subject.yaml` lists."""
+    return set().union(*(set(subject_config.get(name) or []) for name in lists))
+
+
+def _screened_subjects(stage, min_easy_accuracy, prior_design_tolerance, subject_lists):
+    """Subjects passing the automatic screens and on none of `subject_lists` (`None` switches the lists off)."""
+    sessions = _session_accuracy(stage)
+    keep = passing_subjects(sessions, min_easy_accuracy, prior_design_tolerance)
+    if subject_lists is None:
+        return keep
+    listed = listed_subjects(subject_lists)
+    unlisted_failures = sorted(set(sessions["subject_id"]) - keep - listed)
+    if unlisted_failures and stage not in _WARNED:
+        _WARNED.add(stage)
+        print(f"warning: {unlisted_failures} fail an automatic screen but are on no config/subject.yaml list; add them or check the screen")
+    return keep - listed
+
+
 def _session_accuracy(stage):
     """One row per screened session (`subject_id`, `easy_accuracy_pct`, `prior_design_error`) for a stage.
 
@@ -320,8 +343,8 @@ def _check_stage(stage):
         raise ValueError(f"stage must be one of {STAGES}, not {stage!r}")
 
 
-def load_metadata(stages=METADATA_STAGES, ddm_params=False, min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, stage="processed", prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE):
-    """Session metadata for the subjects passing both screens (`None` for both keeps every subject).
+def load_metadata(stages=METADATA_STAGES, ddm_params=False, min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, stage="processed", prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE, subject_lists=SUBJECT_LISTS):
+    """Session metadata for the subjects passing both screens and on no subject list (`None` for all three keeps every subject).
 
     `stage="processed"` (default): one row per session, the 0.20 session table with each later
     stage's columns joined on. `stages` limits the join to the stages a pipeline step depends on
@@ -335,7 +358,7 @@ def load_metadata(stages=METADATA_STAGES, ddm_params=False, min_easy_accuracy=DE
     The index is reset, so row labels are positions.
     """
     _check_stage(stage)
-    keep = passing_subjects(_session_accuracy(stage), min_easy_accuracy, prior_design_tolerance)
+    keep = _screened_subjects(stage, min_easy_accuracy, prior_design_tolerance, subject_lists)
     if stage == "compiled":
         if ddm_params:
             raise ValueError("DDM parameters are joined onto processed metadata only")
@@ -353,15 +376,14 @@ def load_metadata(stages=METADATA_STAGES, ddm_params=False, min_easy_accuracy=DE
     return metadata
 
 
-def load_trials(kind="valid", min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, stage="processed", prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE):
-    """Trial table for the subjects passing both screens (`None` for both keeps every subject).
+def load_trials(kind="valid", min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, stage="processed", prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE, subject_lists=SUBJECT_LISTS):
+    """Trial table for the subjects passing both screens and on no subject list (`None` for all three keeps every subject).
 
     `kind="valid"`: valid trials above the reaction-time floor, the input to most analyses.
     `kind="all"`: every trial, including invalid ones (the GLM-HMM needs the full sequence).
 
-    `stage="processed"` (default): after 0.20, i.e. without the MoCA-rejected subjects, the
-    equal-prior sessions and incomplete patients, with target, choice and colour recoded relative to
-    each session's prior. `stage="compiled"`: the decoded sessions as recorded (sides and colours
+    `stage="processed"` (default): after 0.20, i.e. without incomplete patients, with target, choice and colour
+    recoded relative to each session's prior. `stage="compiled"`: the decoded sessions as recorded (sides and colours
     as "left"/"right", "green"/"red"), every session included.
     """
     _check_stage(stage)
@@ -373,7 +395,7 @@ def load_trials(kind="valid", min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, stage
             trials = valid_trials(trials, MIN_RT)
     else:
         trials = _load({"valid": "trials_valid", "all": "trials_all"}[kind])
-    keep = passing_subjects(_session_accuracy(stage), min_easy_accuracy, prior_design_tolerance)
+    keep = _screened_subjects(stage, min_easy_accuracy, prior_design_tolerance, subject_lists)
     return trials[trials["subject_id"].isin(keep)].reset_index(drop=True)
 
 

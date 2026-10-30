@@ -13,7 +13,7 @@ MANUAL = set(subject_config.MOCA_REJECTION)
 acc = catalog._compiled_session_accuracy()  # subject_id, session_filename, medication, easy_accuracy_pct (biased sessions)
 design = catalog._session_design("compiled")
 acc = acc.join(design, on="session_filename")
-meta = catalog.load_metadata(min_easy_accuracy=None, prior_design_tolerance=None)
+meta = catalog.load_metadata(min_easy_accuracy=None, prior_design_tolerance=None, subject_lists=None)
 site = meta.drop_duplicates("subject_id").set_index("subject_id").experiment_site
 moca = meta.groupby("subject_id").MoCA.agg(["min", "max"])
 is_pd = meta.drop_duplicates("subject_id").set_index("subject_id").is_pd

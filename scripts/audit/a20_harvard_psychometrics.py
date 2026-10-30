@@ -14,7 +14,7 @@ from src.utils.pmf_utils import PsychometricFunction
 POS, EQ, INK, MUTED = "#C2B39F", "#8C5A96", "#2F3A45", "#8a8a85"
 SUBJECTS = [f"P{i}" for i in range(25, 35)]
 
-trials = catalog.load_trials(min_easy_accuracy=None, prior_design_tolerance=None)
+trials = catalog.load_trials(min_easy_accuracy=None, prior_design_tolerance=None, subject_lists=None)
 trials = trials[trials.subject_id.isin(SUBJECTS)]
 sessions = catalog._load("metadata_sessions").set_index("file_name")
 design = catalog._session_design("processed")
