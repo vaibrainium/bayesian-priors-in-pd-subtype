@@ -11,8 +11,9 @@ one stage can never silently drop or corrupt the columns another stage added.
 
 Compiled and processed data keep every session, whatever its accuracy. `load_trials` and
 `load_metadata` read either stage (`stage="compiled"` or `"processed"`) and keep only subjects whose
-sessions all reach `min_easy_accuracy` on valid 100%-coherence trials (the config value unless
-given), and whose sessions all ran the intended design: one 75:25 colour and one 50:50 colour
+sessions reach `min_easy_accuracy` on valid 100%-coherence trials (the config value unless given; with the config's
+`easy_accuracy_rule: any_session` one passing session is enough, so a patient passes on OFF or ON), and whose
+sessions all ran the intended design: one 75:25 colour and one 50:50 colour
 (`prior_design_tolerance`, see `src.utils.sessions.prior_design_error`). They also drop the subjects on the
 lists in `config/subject.yaml` (`SUBJECT_LISTS`: performance / design, MoCA, dual prior), and warn once per stage
 when a subject fails an automatic screen without being on any list. Changing a threshold, a list or the stage needs
@@ -32,6 +33,7 @@ from src.data_io.paths import ROOTS, writable
 from src.utils.sessions import easy_accuracy_pct, prior_design_error, valid_trials
 
 DEFAULT_MIN_EASY_ACCURACY = main_config.BEHAVIOR.min_easy_accuracy
+EASY_ACCURACY_RULE = main_config.BEHAVIOR.get("easy_accuracy_rule", "all_sessions")  # "any_session" or "all_sessions"
 DEFAULT_PRIOR_DESIGN_TOLERANCE = main_config.BEHAVIOR.prior_design_tolerance
 PRIOR_BASE_RATES = tuple(main_config.BEHAVIOR.prior_base_rates)
 MIN_RT = main_config.BEHAVIOR.min_rt
@@ -252,21 +254,28 @@ def _join_stage(metadata, stage, name):
     return metadata
 
 
-def passing_subjects(sessions, min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE):
-    """Subjects whose every session in `sessions` passes both load-time screens.
+def passing_subjects(sessions, min_easy_accuracy=DEFAULT_MIN_EASY_ACCURACY, prior_design_tolerance=DEFAULT_PRIOR_DESIGN_TOLERANCE, accuracy_rule=EASY_ACCURACY_RULE):
+    """Subjects passing both load-time screens.
+
+    Accuracy: with `accuracy_rule="any_session"` a subject passes when at least one of its sessions reaches
+    `min_easy_accuracy` (a patient on OFF or ON); with `"all_sessions"` every session must. Design: every session
+    must pass (a two-prior or unbalanced session always excludes its subject).
 
     `sessions` has one row per session with `subject_id`, `easy_accuracy_pct` and, for the design
     screen, `prior_design_error`. A session fails the accuracy screen when its accuracy (%) is below
     `min_easy_accuracy * 100`, and the design screen when either colour's presented targets depart
     from their intended split (75:25 for the prior colour, 50:50 for the equal colour) by more than
-    `prior_design_tolerance`. Screening
-    by subject rather than session keeps patients paired: a patient whose OFF or ON session fails is
-    dropped entirely. `None` switches a screen off; a missing value (NaN) never fails a session.
+    `prior_design_tolerance`. Screening by subject rather than session keeps patients paired: a patient who fails
+    is dropped with both sessions. `None` switches a screen off; a missing value (NaN) never fails a session.
     """
     failed = pd.Series(False, index=sessions.index)
     if min_easy_accuracy is not None:
-        # The preprocessing's session-rejection test, as it has always been applied.
-        failed |= sessions["easy_accuracy_pct"] < min_easy_accuracy * 100
+        below = sessions["easy_accuracy_pct"] < min_easy_accuracy * 100  # NaN is never below
+        if accuracy_rule == "any_session":
+            below = below.groupby(sessions["subject_id"]).transform("all")  # fails only if no session passes
+        elif accuracy_rule != "all_sessions":
+            raise ValueError(f"accuracy_rule must be 'any_session' or 'all_sessions', not {accuracy_rule!r}")
+        failed |= below
     if prior_design_tolerance is not None:
         if "prior_design_error" not in sessions:
             raise ValueError("the design screen needs a prior_design_error column; pass prior_design_tolerance=None to skip it")

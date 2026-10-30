@@ -1,5 +1,6 @@
 BEHAVIOR:
   min_easy_accuracy: .6 # default screen applied at load time (catalog.load_trials / load_metadata), not a pipeline filter
+  easy_accuracy_rule: any_session # any_session: a subject passes if at least one session reaches min_easy_accuracy (patients: OFF or ON); all_sessions: every session must
   prior_design_tolerance: .05 # design screen at load time: drop subjects with a session whose presented targets miss 75:25 (prior colour) or 50:50 (equal colour) by more than this; None disables
   prior_base_rates: [.75, .5] # intended split of the prior colour and the equal colour
   min_rt: 100 # ms; trials faster than this are not analysed (reaction times are in ms throughout)

@@ -41,6 +41,10 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). P2 is on the
   MoCA list; HC13 is rejected for DUAL_PRIOR_SUBJECTS; MoCA <= 26 subjects not on the
   list (P24, P7, LBR, P1, P11, P19) are kept by decision.
+- 2026-10-30: accuracy screen rule (user): a subject passes if ANY session reaches min_easy_accuracy (patients: OFF or
+  ON), config BEHAVIOR.easy_accuracy_rule: any_session (all_sessions restores the old rule); design screen still
+  needs every session. Automatic screens alone: 55 -> 59 subjects (+AJL, P25, RSH, SKU), all still on
+  PERFORMANCE_EXPDES_REJECT pending the user's review.
 - 2026-10-30: config/subject.yaml now holds PERFORMANCE_EXPDES_REJECT, MOCA_REJECTION (moved from main.yaml
   moca_rejection), DUAL_PRIOR_SUBJECTS and MISC_BLOCK_EXCLUSION; 0.10, 0.20, a21 and subject_profiles read MOCA_REJECTION.
 - 2026-10-29: empty metadata rows added to raw/session_metadata_detailed_all_data.csv for HC11, HC14, HC15 (user
