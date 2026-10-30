@@ -1,5 +1,5 @@
 # Status
-Last updated: 2026-10-29 by Claude Code (Opus 5.5)
+Last updated: 2026-10-30 by Claude Code (Opus 5.5)
 
 ## Current focus
 Rebuilding the data pipeline from raw: every site compiled from raw files with checks (notebooks 0.02 Harvard,
@@ -10,13 +10,15 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
 - plans/2026-10-22-switch-pipeline-to-new-compiled.md : switch 0.10/0.20 to the new compiled data; approved 2026-10-30, in progress
 
 ## Recent reports (newest first, keep about 10)
+- reports/2026-10-30-prior-reversals.md : reversed prior-use sessions (PD 11/68, HC 3/19) are behaviour, not data:
+  design correct, model-free, strongest in block 1 and fading; a code swap cannot produce them. Mirror image of prior users.
 - reports/2026-10-21-colour-direction-check.md : decoding matches the pipeline and the lab's 2018 decoder; but the
   colour-specific prior effect is weak (shift .03-.09 vs .13 in Perugini 2016) and 10/125 sessions are significantly
   reversed, all as if the prior sat on the other colour. Needs the task code; not a decoding bug.
 
 ## Known issues
-- Colour-specific prior effect weak and reversed in 10/125 sessions (see reports/2026-10-21-colour-direction-check.md);
-  cause unknown pending task code.
+- Colour-specific prior effect weak; about 1 in 6 sessions significantly reversed. Shown to be behaviour, not a
+  logging error (reports/2026-10-30-prior-reversals.md); how analyses should treat them is open.
 - Downstream pipeline (0.10 -> 0.20 -> analyses) still expects the old compiled layout; not yet switched to
   compiled/<site>/ (see compiled/README.md).
 - BEHAVIOR.min_rt = 0.1 is in seconds but reaction times are in ms throughout, so the pipeline's RT floor is 0.1 ms
