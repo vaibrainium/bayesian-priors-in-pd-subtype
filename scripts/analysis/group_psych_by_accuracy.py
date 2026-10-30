@@ -13,7 +13,9 @@ median difference and matched-pairs rank-biserial r; p values Holm-corrected ove
 (3 groups x alpha, beta). Panels note each comparison; * marks corrected p < 0.05.
 
 Writes <root>/group_psychometrics/accuracy_thresholds.{png,pdf} and accuracy_thresholds.csv (one row per threshold x
-group: subjects, trials, P(choose favoured) at 0% coherence per colour, prior effect, alpha/beta tests).
+group: subjects, trials, P(choose favoured) at 0% coherence per colour, prior effect, alpha/beta tests), plus
+accuracy_thresholds_by_site.csv with the same quantities per threshold x group x site and the subjects in each cell
+(uncorrected p values; most site cells are too small for the tests, which need at least 6 subjects).
 
     .venv/bin/python -m scripts.analysis.group_psych_by_accuracy [--root artifacts|outputs]
 """
@@ -73,34 +75,45 @@ def zero_coherence(data):
     return zero.groupby(["subject_id", "color"]).choice.mean().unstack()
 
 
+def group_row(data):
+    """Subjects, trials, P(choose favoured) at 0% coherence and the alpha / beta paired tests for one set of trials."""
+    accum = new_accumulators()
+    for _, subject in data.groupby("subject_id"):
+        collect_psych(subject, accum)
+    zero = zero_coherence(data)
+    effect = zero[1] - zero[0]
+    p = stats.wilcoxon(effect).pvalue if len(effect) >= 6 else np.nan
+    row = {"subjects": data.subject_id.nunique(), "trials": len(data),
+           "p_fav_0_positive": zero[1].mean(), "p_fav_0_equal": zero[0].mean(),
+           "prior_effect_mean": effect.mean(), "prior_effect_sem": effect.sem(), "prior_effect_wilcoxon_p": p}
+    for param, key in (("alpha", "mean"), ("beta", "var")):
+        prior = [m.coefs_[key] for m in accum["pos"]["model"]]
+        equal = [m.coefs_[key] for m in accum["eq"]["model"]]
+        row[f"{param}_prior_median"], row[f"{param}_equal_median"] = np.median(prior), np.median(equal)
+        row[f"{param}_diff_median"], row[f"{param}_r"], row[f"{param}_p"] = paired_test(prior, equal)
+    row["subject_ids"] = " ".join(sorted(data.subject_id.unique()))
+    return row, accum
+
+
 def main(root):
-    rows = []
+    site = catalog.load_metadata(stages=(), min_easy_accuracy=None, prior_design_tolerance=None, subject_lists=None).drop_duplicates("subject_id").set_index("subject_id").experiment_site.str.replace("_", " ")
+    rows, site_rows = [], []
     fig, axes = plt.subplots(len(THRESHOLDS), len(GROUPS), figsize=(13, 3.9 * len(THRESHOLDS)), sharex=True, sharey=True)
     for r, threshold in enumerate(THRESHOLDS):
         trials = catalog.load_trials(min_easy_accuracy=threshold)
         first_row = len(rows)
         for c, (group, title, medication) in enumerate(GROUPS):
             ax, data = axes[r, c], group_trials(trials, group, medication)
-            accum = new_accumulators()
-            for _, subject in data.groupby("subject_id"):
-                collect_psych(subject, accum)
-            n = data.subject_id.nunique()
+            row, accum = group_row(data)
+            n = row["subjects"]
             if n:
                 plot_mean_psych(ax, accum, POS_COLOR, EQ_COLOR, ERR_STYLE)
-            zero = zero_coherence(data)
-            effect = zero[1] - zero[0]
-            p = stats.wilcoxon(effect).pvalue if len(effect) >= 6 else np.nan
-            row = {"min_easy_accuracy": threshold, "group": title, "subjects": n, "trials": len(data),
-                   "p_fav_0_positive": zero[1].mean(), "p_fav_0_equal": zero[0].mean(),
-                   "prior_effect_mean": effect.mean(), "prior_effect_sem": effect.sem(), "prior_effect_wilcoxon_p": p}
-            for param, key in (("alpha", "mean"), ("beta", "var")):
-                prior = [m.coefs_[key] for m in accum["pos"]["model"]]
-                equal = [m.coefs_[key] for m in accum["eq"]["model"]]
-                row[f"{param}_prior_median"], row[f"{param}_equal_median"] = np.median(prior), np.median(equal)
-                row[f"{param}_diff_median"], row[f"{param}_r"], row[f"{param}_p"] = paired_test(prior, equal)
-            row["subject_ids"] = " ".join(sorted(data.subject_id.unique()))
-            rows.append(row)
-            ax.set_title(f"{title} | accuracy >= {threshold:.0%} | n = {n}", fontsize=10, loc="left")
+            rows.append({"min_easy_accuracy": threshold, "group": title, **row})
+            per_site = data.assign(site=data.subject_id.map(site)).groupby("site")
+            for name, site_data in per_site:
+                site_rows.append({"min_easy_accuracy": threshold, "group": title, "site": name, **group_row(site_data)[0]})
+            counts = ", ".join(f"{name} {d.subject_id.nunique()}" for name, d in per_site)
+            ax.set_title(f"{title} | accuracy >= {threshold:.0%} | n = {n}\n{counts}", fontsize=9, loc="left")
 
             ax.axhline(0.5, color="0.8", lw=0.8, zorder=0)
             ax.axvline(0, color="0.8", lw=0.8, zorder=0)
@@ -131,7 +144,9 @@ def main(root):
     show = ["min_easy_accuracy", "group", "subjects", "alpha_prior_median", "alpha_equal_median", "alpha_r", "alpha_p", "alpha_p_holm",
             "beta_prior_median", "beta_equal_median", "beta_r", "beta_p", "beta_p_holm"]
     print(table[show].round(3).to_string(index=False))
-    return table
+    by_site = pd.DataFrame(site_rows)
+    catalog.save_table(by_site, "group_psychometrics/accuracy_thresholds_by_site.csv", root=root, index=False)
+    return table, by_site
 
 
 if __name__ == "__main__":
