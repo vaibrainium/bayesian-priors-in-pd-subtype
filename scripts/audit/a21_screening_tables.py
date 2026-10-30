@@ -4,11 +4,11 @@ Prints Markdown and writes outputs/audit/screening_subjects.csv."""
 import numpy as np
 import pandas as pd
 
-from config import main_config
+from config import subject_config
 from src.data_io import catalog
 
 THRESHOLDS = (0.6, 0.8, 0.85, 0.9)
-MANUAL = set(main_config.moca_rejection)
+MANUAL = set(subject_config.MOCA_REJECTION)
 
 acc = catalog._compiled_session_accuracy()  # subject_id, session_filename, medication, easy_accuracy_pct (biased sessions)
 design = catalog._session_design("compiled")

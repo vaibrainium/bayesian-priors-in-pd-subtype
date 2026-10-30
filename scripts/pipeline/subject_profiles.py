@@ -12,7 +12,7 @@ For every subject in the study (the four sites; not the Perugini controls):
    Stanford by their block timestamps, Case Western by the clock where OFF and ON were run in one sitting; UCLA's
    recording dates are lost);
 6. MoCA: from the metadata (per session; the lower score where they differ), else from a note in a Stanford
-   clinical folder name (e.g. "P14 (MCI, MoCA 24)"); patients on the config's manual `moca_rejection` list are marked;
+   clinical folder name (e.g. "P14 (MCI, MoCA 24)"); patients on the manual MoCA list (config/subject.yaml MOCA_REJECTION) are marked;
 7. tremor- vs bradykinesia-dominant subtype from the OFF-medication MDS-UPDRS exam, with the rule and thresholds of
    notebook 0.30 (`src.utils.classification`), for Stanford and Harvard patients only (the sites with full UPDRS
    exams); never from folder names.
@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from config import main_config
+from config import main_config, subject_config
 from src.data_io import catalog
 from src.utils.classification import subtype_label, tremor_bradykinesia_ratio
 from src.utils.pmf_utils import fit_psychometric_function
@@ -48,7 +48,7 @@ SITE_NAMES = {"harvard": "Harvard", "stanford": "Stanford", "case_western": "Cas
 SUBTYPED_SITES = ("harvard", "stanford")  # full MDS-UPDRS part III
 MIN_RT_MS = main_config.BEHAVIOR.min_rt * 1000
 UPDRS = main_config.MDS_UPDRS
-MOCA_LIST = set(main_config.moca_rejection)  # the manual "MoCA <= 26" exclusion list; no scores for them in the metadata
+MOCA_LIST = set(subject_config.MOCA_REJECTION)  # the manual "MoCA <= 26" exclusion list; no scores for them in the metadata
 MOCA_LIST_CUTOFF = 26
 COLOUR_STYLE = {  # stimulus colours, told apart by marker and line as well as hue
     "green": {"color": "#008300", "marker": "o", "label": "green"},

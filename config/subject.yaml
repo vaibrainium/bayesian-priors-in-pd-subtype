@@ -1,4 +1,4 @@
-PERFORMANCE_MOCA_EXPDES_REJECT:
+PERFORMANCE_EXPDES_REJECT:
   [
     "HC2",
     "HC5",
@@ -6,12 +6,7 @@ PERFORMANCE_MOCA_EXPDES_REJECT:
     "HC10",
     "HC16",
     "P3",
-    "P8",
     "P9",
-    "P10",
-    "P14",
-    "P15",
-    "P16",
     "P25",
     "P26",
     "P27",
@@ -28,15 +23,10 @@ PERFORMANCE_MOCA_EXPDES_REJECT:
     "SKU",
   ]
 
-DUAL_PRIOR_SUBJECTS:
-  [
-    "HC13",
-  ]
+# low MoCA scores <= 26
+MOCA_REJECTION: ["P2", "P5", "P8", "P10", "P14", "P15", "P16", "P21"]
+
+DUAL_PRIOR_SUBJECTS: ["HC13"]
 
 # 0 indexed so: 0, 1, 2, ... (trial blocks of the session whose blocks imply different priors)
-MISC_BLOCK_EXCLUSION:
-  {
-    "HC7": 0,
-    "P22": 0,
-    "P8": 1,
-  }
+MISC_BLOCK_EXCLUSION: { "HC7": 0, "P22": 0, "P8": 1 }

@@ -38,9 +38,11 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   (plans/2026-10-21-ucla-keypress-controls.md).
 - 2026-10-20: shareable reports/figures go to /mnt/pd-data/artifacts/ (user request).
 - 2026-10-29: config/subject.yaml (user) drives subject rejections and MISC_BLOCK_EXCLUSION; excluded blocks are left
-  out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). P2 added to
-  PERFORMANCE_MOCA_EXPDES_REJECT by the user; HC13 is rejected for DUAL_PRIOR_SUBJECTS; MoCA <= 26 subjects not on the
+  out at compile (blocks.exclude_config_blocks; plans/2026-10-29-misc-block-exclusion.md). P2 is on the
+  MoCA list; HC13 is rejected for DUAL_PRIOR_SUBJECTS; MoCA <= 26 subjects not on the
   list (P24, P7, LBR, P1, P11, P19) are kept by decision.
+- 2026-10-30: config/subject.yaml now holds PERFORMANCE_EXPDES_REJECT, MOCA_REJECTION (moved from main.yaml
+  moca_rejection), DUAL_PRIOR_SUBJECTS and MISC_BLOCK_EXCLUSION; 0.10, 0.20, a21 and subject_profiles read MOCA_REJECTION.
 - 2026-10-29: empty metadata rows added to raw/session_metadata_detailed_all_data.csv for HC11, HC14, HC15 (user
   request; docs/data-screening.md).
 - 2026-10-21: colour/direction coding checked and kept (reports/2026-10-21-colour-direction-check.md).
