@@ -81,8 +81,9 @@ def session_wise_fit(observations, inputs, masks, n_sessions, init_params, n_sta
         Fit a GLM-HMM for a specific session.
         """
         glm_hmm = ssm.HMM(n_states, obs_dim, input_dim, observations="input_driven_obs", observation_kwargs=dict(C=C, prior_sigma=prior_sigma), transitions="standard")
-        glm_hmm.observations.params = init_params["glm_weights"][idx_session]
-        glm_hmm.transitions.params = init_params["transition_matrices"][idx_session]
+        # SSM updates the GLM weights in place during EM. Sessions can share an initializer.
+        glm_hmm.observations.params = np.copy(init_params["glm_weights"][idx_session])
+        glm_hmm.transitions.params = np.copy(init_params["transition_matrices"][idx_session])
 
         fit_ll = glm_hmm.fit(observations[idx_session], inputs=inputs[idx_session], masks=masks[idx_session], method=fitting_method, num_iters=n_iters, initialize=False, tolerance=tolerance)
         return idx_session, glm_hmm, fit_ll

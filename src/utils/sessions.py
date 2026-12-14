@@ -170,6 +170,36 @@ def session_stem(subject_id, group, medication, prior, source=None):
     return f"{subject_id}_{medication.upper()}meds_{prior}"
 
 
+def recode_prior_trials(data):
+    """Recode choices, targets, and colours relative to the session prior (notebook 0.20)."""
+    # no subjects are removed here: config/subject.yaml lists and the accuracy / design screens apply at load time;
+    # compiled data hold trial blocks only (practice and equal-prior warm-up blocks are left out by 0.10)
+
+    # sessions run with both colours biased (prior "gr+rl") have no single prior to recode against: leave them out
+    single = data["prior"].isin(["gr", "gl", "rr", "rl"])
+    if (~single).any():
+        print("left out, no single-colour prior:", sorted(data.loc[~single, "session_filename"].unique()))
+    data = data[single].copy()
+
+    left_prior_idx = data["prior_direction"] == "left"
+    right_prior_idx = data["prior_direction"] == "right"
+    green_prior_idx = data["prior_color"] == "green"
+    red_prior_idx = data["prior_color"] == "red"
+
+    # Renaming directions based on prior direction
+    data.loc[left_prior_idx, "target"] = data.loc[left_prior_idx, "target"].map({"left": 1, "right": 0})
+    data.loc[left_prior_idx, "choice"] = data.loc[left_prior_idx, "choice"].map({"left": 1, "right": 0})
+    data.loc[right_prior_idx, "target"] = data.loc[right_prior_idx, "target"].map({"left": 0, "right": 1})
+    data.loc[right_prior_idx, "choice"] = data.loc[right_prior_idx, "choice"].map({"left": 0, "right": 1})
+
+    # Renaming colors based on prior color
+    data.loc[green_prior_idx, "color"] = data.loc[green_prior_idx, "color"].map({"green": 1, "red": 0})
+    data.loc[red_prior_idx, "color"] = data.loc[red_prior_idx, "color"].map({"green": 0, "red": 1})
+
+    data["signed_coherence"] = data["coherence"] * (2 * data["target"] - 1)
+
+    return data
+
 def valid_trials(trials, min_rt):
     """Trials the subject completed correctly enough to analyse: valid, and not faster than `min_rt`."""
     valid = trials[trials["is_valid"] == 1]

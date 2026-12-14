@@ -1,0 +1,5 @@
+# Patient IDs grouped by performance OFF and ON medication.
+BOTH_BAD: ["P34", "P11", "P13", "P19", "P20", "P4", "DCAM", "MBY", "PAM"]
+OFF_GOOD_ON_BAD: ["P31", "P22", "P23", "P24", "RDE", "ALE", "MAR", "SMI"]
+OFF_BAD_ON_GOOD: ["P12", "P17", "P1", "P7", "BER", "DMO", "RW"]
+BOTH_GOOD: ["P18", "FUR"]

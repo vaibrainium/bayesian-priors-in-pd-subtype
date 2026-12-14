@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=patient_group_glm_hmm
+#SBATCH --partition=ckpt-all
+#SBATCH --account=walkerlab
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=20
+#SBATCH --mem=64G
+#SBATCH --time=08:00:00
+#SBATCH --requeue
+
+set -eo pipefail
+source "${PATIENT_GLM_HMM_ENV_FILE:-${HOME}/bayesian-priors-in-pd-subtype/.env}"
+set -u
+module load singularity >&2
+
+run_python() {
+    singularity exec \
+        --bind "${CLUSTER_DATA_PATH}:/mnt/pd-data:ro" \
+        --bind "${PROJECT_ROOT}:/src" \
+        --pwd /src "${SIF_PATH}" \
+        env PYTHONPATH=/src PD_COMPILED_DIR=/mnt/pd-data/compiled PD_OUTPUTS_DIR=/src/outputs \
+        OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+        python3 -m scripts.glm_hmm.patient_group_hyak "$@"
+}
+
+case "$1" in
+    stage | list) run_python "$@" ;;
+    shard) run_python shard "$2" "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
+    finalize) run_python finalize "$2" --jobs "${SLURM_CPUS_PER_TASK}" ;;
+    *) exit 2 ;;
+esac

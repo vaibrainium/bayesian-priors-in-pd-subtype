@@ -115,7 +115,7 @@ def session_arrays(bundle):
     return observations, inputs, masks
 
 
-def finetune_pooled(bundle, best_k, n_iters=2500):
+def finetune_pooled(bundle, best_k, n_iters=2500, *, n_jobs=-1):
     """Per-session models + one pooled model at ``best_k``, warm-started from the best fold."""
     prior_sigma = bundle["config"].get("prior_sigma", 2.0)
     gpc = bundle["group_pooled_cv"]
@@ -143,6 +143,7 @@ def finetune_pooled(bundle, best_k, n_iters=2500):
         n_states=best_k,
         n_iters=n_iters,
         prior_sigma=prior_sigma,
+        n_jobs=n_jobs,
     )
     result = {
         "models": {s: models_s[i] for i, s in enumerate(sessions)},
