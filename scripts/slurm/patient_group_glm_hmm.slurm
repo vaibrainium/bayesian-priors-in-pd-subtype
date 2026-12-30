@@ -11,12 +11,14 @@
 set -eo pipefail
 source "${PATIENT_GLM_HMM_ENV_FILE:-${HOME}/bayesian-priors-in-pd-subtype/.env}"
 set -u
+output_root="${PATIENT_GLM_HMM_OUTPUT_ROOT:-${CLUSTER_DATA_PATH}/experiments}"
 module load singularity >&2
 
 run_python() {
     singularity exec \
         --bind "${CLUSTER_DATA_PATH}:/mnt/pd-data:ro" \
         --bind "${PROJECT_ROOT}:/src" \
+        --bind "${output_root}:/src/outputs" \
         --pwd /src "${SIF_PATH}" \
         env PYTHONPATH=/src PD_COMPILED_DIR=/mnt/pd-data/compiled PD_OUTPUTS_DIR=/src/outputs \
         OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \

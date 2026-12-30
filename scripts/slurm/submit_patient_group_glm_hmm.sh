@@ -4,6 +4,8 @@
 set -eo pipefail
 source "${PATIENT_GLM_HMM_ENV_FILE:-${HOME}/bayesian-priors-in-pd-subtype/.env}"
 set -u
+output_root="${PATIENT_GLM_HMM_OUTPUT_ROOT:-${CLUSTER_DATA_PATH}/experiments}"
+mkdir -p "$output_root" "${PROJECT_ROOT}/outputs"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 worker="${script_dir}/patient_group_glm_hmm.slurm"
@@ -24,7 +26,7 @@ fi
 listing="$(bash "$worker" list "$run_id" "${verify[@]}")"
 read -r count <<< "$listing"
 [[ "$count" =~ ^[1-9][0-9]*$ ]]
-run_dir="${PROJECT_ROOT}/outputs/patient-group-glm-hmm/${run_id}"
+run_dir="${output_root}/patient-group-glm-hmm/${run_id}"
 mkdir -p "${run_dir}/logs"
 printf 'Run: %s\n%s\n' "$run_dir" "$listing"
 
