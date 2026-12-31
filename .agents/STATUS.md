@@ -1,7 +1,10 @@
 # Status
-Last updated: 2026-10-30 by Claude Code (Opus 5.5)
+Last updated: 2026-12-31 by Codex
 
 ## Current focus
+Paired motor summaries complete locally. Joint results and fixed-state-per-visit comparison reviewed. The Mohammadi et al. paper is interpretive context. Further model work is deferred.
+Patient-group GLM-HMM state plots are available in notebook 4.30, with OFF, ON, the four manual groups and a patient-level viewer. Final figures and source tables are in the run results/state_plots_2026-12-31_final/ folder.
+
 Rebuilding the data pipeline from raw: every site compiled from raw files with checks (notebooks 0.02 Harvard,
 0.03 Stanford, 0.04 Case Western, 0.05 UCLA + Perugini) into /mnt/pd-data/compiled/; per-subject profiles and an
 interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline/subject_profiles.py).
@@ -10,6 +13,19 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
 - plans/2026-10-22-switch-pipeline-to-new-compiled.md : switch 0.10/0.20 to the new compiled data; approved 2026-10-30, in progress
 
 ## Recent reports (newest first, keep about 10)
+- reports/2026-12-31-visit-baseline.md compares M0 with fixed state per visit.
+- reports/2026-12-31-joint-notebook.md documents the executed hypothesis walkthrough.
+- reports/2026-12-31-joint-results.md verifies returned fits and motor contrasts.
+- reports/2026-12-31-loky.md covers Hyak failure and parallel preflight.
+- reports/2026-12-31-joint-pipeline.md covers paired motor contrasts and single-command Hyak launch.
+- reports/2026-12-31-motor-labels.md maps previous motor labels to the four behavioral groups.
+- reports/2026-12-31-state-review.md describes paired weight and occupancy contributions and alignment sensitivity.
+- reports/2026-12-31-patient-group-state-plots.md : individual-fit psychometrics, aligned state weights, trial segments and occupancy plotted for all requested views.
+- reports/2026-12-30-patient-group-glm-hmm-results.md : full fits verified, two states selected in both conditions, individual-model group summaries available.
+- reports/2026-12-14-patient-group-glm-hmm-hyak.md : staged the 12-task array and verified local parity and the dedicated Hyak scratch path.
+- reports/2026-12-14-patient-group-session-finetuning.md : verified the original pooled and per-session fit procedure, and fixed mutation of shared GLM-HMM starting weights.
+- reports/2026-12-14-patient-group-glm-hmm-smoke.md : refactor parity and isolated pipeline verified for all 52 sessions.
+- reports/2026-12-13-review-patient-analysis.md : shared processed data drops P22, the manual cohort is not wired in, and the history predictor is previous target side.
 - reports/2026-10-30-prior-reversals.md : reversed prior-use sessions (PD 11/68, HC 3/19) are behaviour, not data:
   design correct, model-free, strongest in block 1 and fading; a code swap cannot produce them. Mirror image of prior users.
 - reports/2026-10-21-colour-direction-check.md : decoding matches the pipeline and the lab's 2018 decoder; but the
@@ -17,12 +33,12 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
   reversed, all as if the prior sat on the other colour. Needs the task code; not a decoding bug.
 
 ## Known issues
+- Prior motor labels available for only 15 of 26 patients.
+- Weight versus occupancy attribution depends on OFF and ON state matching.
 - Colour-specific prior effect weak; about 1 in 6 sessions significantly reversed. Shown to be behaviour, not a
   logging error (reports/2026-10-30-prior-reversals.md); how analyses should treat them is open.
-- Downstream pipeline (0.10 -> 0.20 -> analyses) still expects the old compiled layout; not yet switched to
-  compiled/<site>/ (see compiled/README.md).
-- BEHAVIOR.min_rt = 0.1 is in seconds but reaction times are in ms throughout, so the pipeline's RT floor is 0.1 ms
-  (no valid trial is under 100 ms today, so no effect yet). subject_profiles.py converts to 100 ms.
+- 0.10 and 0.20 have been migrated and scratch-tested. The shared processed tables still come from the older run, so current analyses exclude P22 even though the rebuilt sessions both pass the design check.
+- Existing analysis scripts use their original cohort loaders. The isolated GLM-HMM experiment reads config/patient-testing.yaml directly.
 - No metadata values for Harvard HC11, HC14, HC15 (empty rows) or any Case Western patient; no rows for HC10, HC16,
   P2, P8, P10, P14-P16 (all rejected); COH off_med_first rows conflict.
 - Stanford P14 OFF: 458/640 trials timed out, almost all at coherence < 100% (psychometric rests on 9-19 trials per
