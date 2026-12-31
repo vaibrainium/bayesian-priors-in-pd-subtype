@@ -22,3 +22,12 @@ No live job submission or data transfer performed.
 ## Caveats
 Original folds restricted to each group leave four folds for each of the three larger groups.
 Both good uses paired leave-one-out and is descriptive. Production convergence and runtime remain unverified.
+
+## Production outcome and manuscript decision
+Production run subtypes-20261231T044214Z-1704657 completed at fit commit 7bc9188.
+Its analysis/state_counts.csv records K=1 in all eight cells under the one-standard-error rule.
+Six cells had peak mean scores at K>1 in their state_selection.json.
+The user excluded the independent subgroup refits from the manuscript analysis.
+Keep the pooled OFF/ON results as the main analysis. Descriptive behavioral-group
+comparisons from the pooled workflow are separate from these independent refits.
+The production artifacts are retained as an archived analysis.

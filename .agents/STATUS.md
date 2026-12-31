@@ -2,6 +2,7 @@
 Last updated: 2026-12-31 by Codex
 
 ## Current focus
+The eight independent subgroup refits are excluded from the manuscript analysis. Use the pooled OFF and ON fits and their descriptive behavioral-group summaries.
 Paired motor summaries complete locally. Joint results and fixed-state-per-visit comparison reviewed. The Mohammadi et al. paper is interpretive context. Further model work is deferred.
 Patient-group GLM-HMM state plots are available in notebook 4.30, with OFF, ON, the four manual groups and a patient-level viewer. Final figures and source tables are in the run results/state_plots_2026-12-31_final/ folder.
 
@@ -13,6 +14,12 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
 - plans/2026-10-22-switch-pipeline-to-new-compiled.md : switch 0.10/0.20 to the new compiled data; approved 2026-10-30, in progress
 
 ## Recent reports (newest first, keep about 10)
+- reports/2026-12-31-eight-refits.md documents eight independent fits ready for Hyak sync.
+- reports/2026-12-31-subtype-state-count.md summarizes held-out pooled state-count gains across eight group-by-condition cells.
+- reports/2026-12-31-subtype-gallery.md adds four behavioral groups to the main figure story.
+- reports/2026-12-31-storyboard-html.md links the revised manuscript figure gallery.
+- reports/2026-12-31-figure-direction.md maps presentation ideas from the earlier deck to the current results.
+- reports/2026-12-31-paper-figures.md links manuscript outline and multi-panel draft figures.
 - reports/2026-12-31-boundary-review.md documents the paired boundary check in notebook 4.31.
 - reports/2026-12-31-block-switches.md summarizes posterior switching near block boundaries.
 - reports/2026-12-31-visit-baseline.md compares M0 with fixed state per visit.
