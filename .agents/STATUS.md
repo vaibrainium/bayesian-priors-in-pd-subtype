@@ -13,6 +13,8 @@ interactive report in /mnt/pd-data/artifacts/subject_profiles/ (scripts/pipeline
 - plans/2026-10-22-switch-pipeline-to-new-compiled.md : switch 0.10/0.20 to the new compiled data; approved 2026-10-30, in progress
 
 ## Recent reports (newest first, keep about 10)
+- reports/2026-12-31-boundary-review.md documents the paired boundary check in notebook 4.31.
+- reports/2026-12-31-block-switches.md summarizes posterior switching near block boundaries.
 - reports/2026-12-31-visit-baseline.md compares M0 with fixed state per visit.
 - reports/2026-12-31-joint-notebook.md documents the executed hypothesis walkthrough.
 - reports/2026-12-31-joint-results.md verifies returned fits and motor contrasts.
