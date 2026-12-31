@@ -30,12 +30,17 @@ python_path=/src
 entry=(-m scripts.glm_hmm.patient_group_hyak)
 # Import the snapshot by name so loky workers resolve fit by reference.
 case "$1" in
+    subtype-*) entry=(-m scripts.glm_hmm.subtype_hyak) ;;
     joint | joint-check | joint-summary)
         python_path="$2:/src"
         entry=(-c 'from joint_snapshot import main; main()')
         ;;
 esac
 case "$1" in
+    subtype-stage) run_python stage "$2" ;;
+    subtype-score) run_python score "$2" --task "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
+    subtype-finalize) run_python finalize "$2" --task "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
+    subtype-summary) run_python summarize "$2" ;;
     joint-check) run_python "$2" preflight --jobs 2 ;;
     joint) run_python "$2" "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
     joint-summary) run_python "$2" finalize ;;
