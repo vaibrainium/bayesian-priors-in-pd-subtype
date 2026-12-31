@@ -26,7 +26,8 @@ From the updated checkout on Hyak run
 ```bash
 bash scripts/slurm/submit_joint_patient.sh
 ```
-The launcher prints a new joint-* folder and two job IDs. Monitor with `squeue -u "$USER"`.
+The launcher prints a new joint-* folder and three job IDs. Monitor with `squeue -u "$USER"`.
+A two-worker preflight imports joint_snapshot.py and runs short M0 and stable fits. The array waits for its success. Check logs/check_*.err if it fails.
 Each model uses six tasks, five original held-out patient folds and a separate all-patient fit.
 Tasks use 20 parallel starts. Slurm runs the summary only after all 36 tasks succeed.
 Check logs/ for failed tasks. A fresh submission creates a fresh directory.

@@ -127,7 +127,7 @@ def shard(task, jobs, smoke=False):
     model = MODELS[task // 6]
     fold = task % 6  # 5 means all-patient descriptive refit
     train = [pair for sid, pair in pairs.items() if folds[sid] != fold]
-    runs = Parallel(n_jobs=jobs)(delayed(fit)(model, train, 20261231 + j, 2 if smoke else 1500) for j in range(1 if smoke else STARTS))
+    runs = Parallel(n_jobs=jobs)(delayed(fit)(model, train, 20261231 + j, 2 if smoke else 1500) for j in range(2 if smoke else STARTS))
     best = max((r for r in runs if r["success"] or smoke), key=lambda r: r["ll"], default=None)
     if best is None:
         raise RuntimeError(f"No converged restart for {task}: {runs[0]['message']}")
@@ -150,7 +150,7 @@ def finalize(directory, smoke=False):
         model, fold = MODELS[task // 6], task % 6
         if (data["task"], data["model"], data["fold"], data["smoke"]) != (task, model, fold, smoke):
             raise ValueError("Wrong shard")
-        if set(data["scores"]) != set(folds.index[folds == fold]) or len(data["runs"]) != (1 if smoke else STARTS):
+        if set(data["scores"]) != set(folds.index[folds == fold]) or len(data["runs"]) != (2 if smoke else STARTS):
             raise ValueError("Incomplete scores or restarts")
         best = data["best"]
         if not smoke and not best["success"]:
@@ -190,10 +190,18 @@ def finalize(directory, smoke=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("task", choices=[str(i) for i in range(36)] + ["finalize"])
+    parser.add_argument("task", choices=[str(i) for i in range(36)] + ["finalize", "preflight"])
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     directory = writable(args.directory / "check").parent
+    if args.task == "preflight":
+        if args.jobs < 2 or fit.__module__ == "__main__":
+            raise RuntimeError("Preflight requires an imported module and parallel workers")
+        for task in (0, 30):
+            data = shard(task, args.jobs, smoke=True)
+            json.dumps(data, allow_nan=False)
+            print(f"Parallel preflight passed for {data['model']}", flush=True)
+        return
     if args.task == "finalize":
         finalize(directory)
         return

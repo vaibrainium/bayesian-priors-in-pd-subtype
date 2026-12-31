@@ -16,14 +16,20 @@ dir="$root/$run"
 mkdir "$dir"
 mkdir "$dir/logs"
 git -C "$PROJECT_ROOT" rev-parse HEAD > "$dir/commit.txt"
-cp "$PROJECT_ROOT/scripts/glm_hmm/joint_patient.py" "$dir/source.py"
+cp "$PROJECT_ROOT/scripts/glm_hmm/joint_patient.py" "$dir/joint_snapshot.py"
 echo "Results $dir"
-array=$(sbatch --parsable --job-name=joint_pd --array=0-35 \
+check=$(sbatch --parsable --job-name=joint_check --cpus-per-task=2 --time=00:15:00 \
+    --output="$dir/logs/check_%j.out" --error="$dir/logs/check_%j.err" \
+    "$worker" joint-check "/src/outputs/$run")
+check=${check%%;*}
+[[ "$check" =~ ^[0-9]+$ ]]
+echo "Worker check $check" | tee "$dir/jobs.txt"
+array=$(sbatch --dependency="afterok:$check" --kill-on-invalid-dep=yes --parsable --job-name=joint_pd --array=0-35 \
     --output="$dir/logs/fit_%A_%a.out" --error="$dir/logs/fit_%A_%a.err" \
     "$worker" joint "/src/outputs/$run")
 array=${array%%;*}
 [[ "$array" =~ ^[0-9]+$ ]]
-echo "Fit array $array" | tee "$dir/jobs.txt"
+echo "Fit array $array" | tee -a "$dir/jobs.txt"
 final=$(sbatch --parsable --job-name=joint_summary --cpus-per-task=1 --dependency="afterok:$array" \
     --kill-on-invalid-dep=yes --output="$dir/logs/summary_%j.out" --error="$dir/logs/summary_%j.err" \
     "$worker" joint-summary "/src/outputs/$run")

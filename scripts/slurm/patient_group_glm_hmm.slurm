@@ -21,15 +21,24 @@ run_python() {
         --bind "${PROJECT_ROOT}:/src" \
         --bind "${output_root}:/src/outputs" \
         --pwd /src "${SIF_PATH}" \
-        env PYTHONPATH=/src PD_COMPILED_DIR=/mnt/pd-data/compiled PD_OUTPUTS_DIR=/src/outputs \
+        env PYTHONPATH="$python_path" PD_COMPILED_DIR=/mnt/pd-data/compiled PD_OUTPUTS_DIR=/src/outputs \
         OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
         python3 "${entry[@]}" "$@"
 }
 
+python_path=/src
 entry=(-m scripts.glm_hmm.patient_group_hyak)
+# Import the snapshot by name so loky workers resolve fit by reference.
 case "$1" in
-    joint) entry=("$2/source.py"); run_python "$2" "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
-    joint-summary) entry=("$2/source.py"); run_python "$2" finalize ;;
+    joint | joint-check | joint-summary)
+        python_path="$2:/src"
+        entry=(-c 'from joint_snapshot import main; main()')
+        ;;
+esac
+case "$1" in
+    joint-check) run_python "$2" preflight --jobs 2 ;;
+    joint) run_python "$2" "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
+    joint-summary) run_python "$2" finalize ;;
     stage | list) run_python "$@" ;;
     shard) run_python shard "$2" "${SLURM_ARRAY_TASK_ID}" --jobs "${SLURM_CPUS_PER_TASK}" ;;
     finalize) run_python finalize "$2" --jobs "${SLURM_CPUS_PER_TASK}" ;;
